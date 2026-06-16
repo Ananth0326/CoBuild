@@ -1,89 +1,130 @@
-# CoBuild - Real-Time Collaborative Project Workspace
+# CoBuild – Developer Collaboration & Accountability Platform
 
-CoBuild is a high-fidelity collaboration platform designed for developers, founders, and hackathon teams. It serves as an active builder matchmaking hub and real-time workspace featuring project discovery, candidate screening, real-time WebSockets communication, protected file sharing, and builder reputation metrics.
+## Why CoBuild?
 
----
+Finding teammates is easy.
 
-## 🚀 Key Architectural Features
+Finding teammates who actually stay and contribute is hard.
 
-### 1. Workspace Project Switcher
-An elegant dropdown selector next to the project title in the workspace header lets leads and collaborators switch workspaces instantly. Selecting another project swaps out the active team members, file directory, chat room, and project roadmap dynamically without causing full page reloads.
+Hackathons, startup ideas, open-source projects, and side projects often fail because people join teams, lose interest, disappear without notice, or abandon responsibilities midway through development.
 
-### 2. Global Activity Tracking (`last_active_at`)
-* Every authenticated API request updates the user's `last_active_at` timestamp globally via a FastAPI dependency layer.
-* Activity is also logged dynamically when users send real-time WebSocket chat messages or upload project assets.
-* Provides a global audit log of member activity rather than room-isolated tracking.
+Existing platforms help developers connect, but they rarely provide accountability.
 
-### 3. "Mark Ghosted" Inactivity Rules
-* Leads can only mark team members as **Ghosted** if the member has been globally inactive for **7 or more consecutive days** (`now - user.last_active_at >= 7 days`).
-* Ghosting is strictly locked on both the frontend and backend if a user has a pending **Release Request** to prevent malicious administrative actions.
+CoBuild was built to solve this problem.
 
-### 4. Protected Workspace Files
-* Shared chat files are stored in a secure, private `uploads/` directory on the server instead of public static folders.
-* Attachments are served via the authenticated endpoint `GET /api/v1/chat/{project_id}/files/{filename}`.
-* Requests are rejected with a `403 Forbidden` error if the user is not an active team member or the project lead.
-
-### 5. Builder Reputation Engine
-* Builder profiles display a dynamic **Reliability Score** (radial progress wheel) computed automatically as:
-  $$\text{Reliability (\%)} = \frac{\text{Completed Projects} + \text{Released Projects}}{\text{Completed Projects} + \text{Released Projects} + \text{Ghosted Projects}} \times 100$$
-* Statistics auto-increment when projects complete (for all active members and the lead), or when a lead confirms a release/ghosting, broadcasting instantaneous updates via WebSockets.
+It combines project discovery, developer profiles, real-time collaboration, and a reputation system that tracks actual project participation. Instead of only showing what a developer claims to know, CoBuild shows how they collaborate.
 
 ---
 
-## 🛠 Tech Stack
+## What Makes CoBuild Different?
 
-* **Backend**: FastAPI, PostgreSQL, SQLAlchemy (ORM), Alembic (migrations), WebSockets, PyJWT, Uvicorn.
-* **Frontend**: React, TypeScript, Axios, TailwindCSS (for base setup) / Vanilla CSS transitions.
-* **Deployment**: Docker, Docker Compose.
+### GitHub-Verified Profiles
 
----
+Every user signs in using GitHub.
 
-## 📂 Core Database Schema & Models
+Profiles are automatically generated using GitHub data, including:
 
-* **User (`users`)**: Authenticated account profile. Tracks email, full name, GitHub metadata, and global activity (`last_active_at`).
-* **Profile (`profiles`)**: Enriched biography details, manual skills list, location metadata, and accountability counters (`completed_projects`, `released_projects`, `ghosted_projects`).
-* **Project (`projects`)**: Shared team projects. Tracks description, tech stack, required roles, completion progress percentage, and recruitment status.
-* **TeamMembership (`team_memberships`)**: Links users to projects they are working on (states: `working`, `release_requested`, `ghosted`, `released`, `completed`).
-* **JoinRequest (`join_requests`)**: Applications submitted by candidates to join projects. Tracks status (`pending`, `accepted`, `rejected`, `withdrawn`) and feedback comments.
-* **ChatMessage (`chat_messages`)**: Real-time room messages log. Links to message text or private uploads attachment schemas.
+* Repositories
+* Contribution Activity
+* Languages Used
+* Skills Insights
+
+This removes fake profiles and provides instant credibility.
 
 ---
 
-## 🔧 Local Development & Deployment
+### Builder Reputation System
 
-### Run with Docker Compose (Recommended)
-Launch the entire multi-container stack (PostgreSQL database, FastAPI backend, and React build server) with one command:
-```powershell
-docker compose up -d --build
-```
-* **Frontend Port**: `http://localhost:4173`
-* **Backend Port**: `http://localhost:8000`
+CoBuild introduces a reputation system based on actual project participation.
+
+Every builder has:
+
+* Completed Projects
+* Released Projects
+* Ghosted Projects
+* Reliability Score
+
+Reliability is calculated from project history and updated automatically.
+
+This helps project leads identify dependable collaborators before inviting them to a team.
 
 ---
 
-### Run Manually
+### Ghost Protection Workflow
 
-#### 1. Setup Backend
-Copy `.env.example` to `.env` and configure settings:
-```ini
-DATABASE_URL=postgresql://cobuild_user:cobuild_pass@localhost:5432/cobuild
-SECRET_KEY=your-secret-jwt-signing-key
-FRONTEND_URL=http://localhost:4173
-```
-Install dependencies and run the server:
-```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
+Most collaboration platforms allow people to disappear without consequences.
 
-#### 2. Setup Frontend
-Install Node packages and run the dev server:
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-By default, the Vite development proxy maps routing calls to `http://localhost:8000`.
+CoBuild introduces accountability while remaining fair.
+
+A team member can only be marked as ghosted if they have been inactive for at least 7 consecutive days.
+
+If a member submits a Release Request, ghosting is automatically disabled for that member, preventing misuse by project leads.
+
+---
+
+### Real-Time Team Workspaces
+
+Once accepted into a project, members gain access to a dedicated workspace containing:
+
+* Real-Time Chat
+* Team Members
+* Project Updates
+* Shared Files
+* Activity Tracking
+
+All updates occur instantly through WebSockets without requiring page refreshes.
+
+---
+
+### Secure Collaboration
+
+Project resources are private.
+
+Only active team members and project leads can access:
+
+* Workspace Discussions
+* Shared Files
+* Team Information
+* Internal Activities
+
+Access is automatically revoked when a member is released, removed, or ghosted.
+
+---
+
+## Core Features
+
+* GitHub OAuth Authentication
+* Project Discovery & Applications
+* Candidate Discovery & Screening
+* Real-Time Team Workspaces
+* Protected File Sharing
+* Release Request System
+* Ghost Detection & Accountability
+* Builder Reliability Scoring
+* GitHub Repository Insights
+* Contribution Heatmaps
+* Realtime Notifications
+* Activity Feeds
+
+---
+
+## Technical Highlights
+
+* FastAPI Backend
+* PostgreSQL Database
+* SQLAlchemy ORM
+* WebSocket-Based Realtime Communication
+* React + TypeScript Frontend
+* Dockerized Deployment
+* Role-Based Access Control (RBAC)
+* GitHub API Integrations
+
+---
+
+## The Vision
+
+CoBuild is not just a platform for finding teammates.
+
+It is a platform for building trust.
+
+By combining collaboration tools with accountability metrics, CoBuild helps developers, founders, and builders create stronger teams and complete more projects together.
